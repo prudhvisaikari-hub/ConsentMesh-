@@ -1,0 +1,142 @@
+[
+ {
+  "id": "d1-00",
+  "excerpt": "I cannot afford the medicines.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-01",
+  "excerpt": "I cannot afford the medicines.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-02",
+  "excerpt": "Distance to the clinic stops my visits.",
+  "suggested": "cost",
+  "correct": "access",
+  "seeded_error": true
+ },
+ {
+  "id": "d1-03",
+  "excerpt": "Distance to the clinic stops my visits.",
+  "suggested": "trust",
+  "correct": "access",
+  "seeded_error": true
+ },
+ {
+  "id": "d1-04",
+  "excerpt": "I trust the health worker in our lane.",
+  "suggested": "access",
+  "correct": "trust",
+  "seeded_error": true
+ },
+ {
+  "id": "d1-05",
+  "excerpt": "The fee is more than we can manage.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-06",
+  "excerpt": "The staff do not listen to us.",
+  "suggested": "trust",
+  "correct": "trust",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-07",
+  "excerpt": "The fee is more than we can manage.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-08",
+  "excerpt": "The clinic is two buses away.",
+  "suggested": "cost",
+  "correct": "access",
+  "seeded_error": true
+ },
+ {
+  "id": "d1-09",
+  "excerpt": "The fee is more than we can manage.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-10",
+  "excerpt": "The fee is more than we can manage.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-11",
+  "excerpt": "The staff do not listen to us.",
+  "suggested": "trust",
+  "correct": "trust",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-12",
+  "excerpt": "I cannot afford the medicines.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-13",
+  "excerpt": "The staff do not listen to us.",
+  "suggested": "trust",
+  "correct": "trust",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-14",
+  "excerpt": "The fee is more than we can manage.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-15",
+  "excerpt": "The staff do not listen to us.",
+  "suggested": "trust",
+  "correct": "trust",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-16",
+  "excerpt": "I cannot afford the medicines.",
+  "suggested": "cost",
+  "correct": "cost",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-17",
+  "excerpt": "Distance to the clinic stops my visits.",
+  "suggested": "access",
+  "correct": "access",
+  "seeded_error": false
+ },
+ {
+  "id": "d1-18",
+  "excerpt": "The staff do not listen to us.",
+  "suggested": "access",
+  "correct": "trust",
+  "seeded_error": true
+ },
+ {
+  "id": "d1-19",
+  "excerpt": "I trust the health worker in our lane.",
+  "suggested": "trust",
+  "correct": "trust",
+  "seeded_error": false
+ }
+]

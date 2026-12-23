@@ -1,0 +1,187 @@
+{
+  "data_origin": "SIMULATED_DATA_ONLY",
+  "pre_registration_status": "[PENDING] \u2014 exact formulas await docs/execution_pack.md",
+  "models": {
+    "seeded_error_detection": {
+      "outcome": "correct_detection",
+      "family": "binomial_logit_random_intercept",
+      "n_obs": 360,
+      "n_participants": 24,
+      "converged": true,
+      "log_likelihood": -220.63337298372224,
+      "random_intercept_sd": 0.7884251121735527,
+      "fixed_effects": {
+        "intercept_A": {
+          "estimate": -0.11375225307494922,
+          "se": 0.29154815881543295,
+          "odds_ratio": 0.8924790374323366,
+          "p_unadjusted": 0.6964136132747346
+        },
+        "cond_B_vs_A": {
+          "estimate": 0.9197851150494932,
+          "se": 0.2891961964385746,
+          "odds_ratio": 2.5087512391248215,
+          "p_unadjusted": 0.001470270834296414
+        },
+        "cond_C_vs_A": {
+          "estimate": 0.971509379735105,
+          "se": 0.2912488998095098,
+          "odds_ratio": 2.6419291256942485,
+          "p_unadjusted": 0.0008509498909891596
+        },
+        "position": {
+          "estimate": 0.1386000772613224,
+          "se": 0.1452789279896384,
+          "odds_ratio": 1.1486646310286206,
+          "p_unadjusted": 0.3400697754224543
+        }
+      },
+      "contrasts": {
+        "B_vs_A": {
+          "log_odds_diff": 0.9197851150494932,
+          "se": 0.2891961964385746,
+          "odds_ratio": 2.5087512391248215,
+          "p_unadjusted": 0.001470270834296414,
+          "p_holm": 0.002940541668592828
+        },
+        "C_vs_A": {
+          "log_odds_diff": 0.971509379735105,
+          "se": 0.2912488998095098,
+          "odds_ratio": 2.6419291256942485,
+          "p_unadjusted": 0.0008509498909891596,
+          "p_holm": 0.002552849672967479
+        },
+        "C_vs_B": {
+          "log_odds_diff": 0.051724264685611754,
+          "se": 0.3007112461441003,
+          "odds_ratio": 1.0530853296622134,
+          "p_unadjusted": 0.8634324823637178,
+          "p_holm": 0.8634324823637178
+        }
+      },
+      "predicted_prob_at_pos1": {
+        "A": 0.5062116364537497,
+        "B": 0.7200345389056864,
+        "C": 0.7303417588966267
+      }
+    },
+    "false_alarm": {
+      "outcome": "false_alarm",
+      "family": "binomial_logit_random_intercept",
+      "n_obs": 1080,
+      "n_participants": 24,
+      "converged": true,
+      "log_likelihood": -417.7180182860718,
+      "random_intercept_sd": 0.6555789274260302,
+      "fixed_effects": {
+        "intercept_A": {
+          "estimate": -1.9073832814052332,
+          "se": 0.24139407851428607,
+          "odds_ratio": 0.14846837870828639,
+          "p_unadjusted": 2.754938541024782e-15
+        },
+        "cond_B_vs_A": {
+          "estimate": -0.10498818899661548,
+          "se": 0.22628338127842115,
+          "odds_ratio": 0.9003351563850468,
+          "p_unadjusted": 0.6426708587004248
+        },
+        "cond_C_vs_A": {
+          "estimate": 0.06170564560669669,
+          "se": 0.2202764603944122,
+          "odds_ratio": 1.0636492088262788,
+          "p_unadjusted": 0.779379159564362
+        },
+        "position": {
+          "estimate": -0.08363563175996323,
+          "se": 0.11189725887309951,
+          "odds_ratio": 0.9197663286849407,
+          "p_unadjusted": 0.45480262082800327
+        }
+      },
+      "contrasts": {
+        "B_vs_A": {
+          "log_odds_diff": -0.10498818899661548,
+          "se": 0.22628338127842115,
+          "odds_ratio": 0.9003351563850468,
+          "p_unadjusted": 0.6426708587004248,
+          "p_holm": 1.0
+        },
+        "C_vs_A": {
+          "log_odds_diff": 0.06170564560669669,
+          "se": 0.2202764603944122,
+          "odds_ratio": 1.0636492088262788,
+          "p_unadjusted": 0.779379159564362,
+          "p_holm": 1.0
+        },
+        "C_vs_B": {
+          "log_odds_diff": 0.16669383460331216,
+          "se": 0.22395649586543936,
+          "odds_ratio": 1.1813925084264814,
+          "p_unadjusted": 0.4566868593427006,
+          "p_holm": 1.0
+        }
+      },
+      "predicted_prob_at_pos1": {
+        "A": 0.12014910809932605,
+        "B": 0.10948551589473125,
+        "C": 0.1268266104988453
+      }
+    },
+    "log_reaction_time": {
+      "outcome": "log_rt_ms",
+      "family": "gaussian_identity_random_intercept",
+      "n_obs": 1440,
+      "n_participants": 24,
+      "converged": true,
+      "log_likelihood": -342.1720252250175,
+      "random_intercept_sd": 0.25238354518244366,
+      "residual_sd": 0.2973345534779956,
+      "fixed_effects": {
+        "intercept_A": {
+          "estimate": 8.102512692183183,
+          "se": 0.05413256829637015,
+          "p_unadjusted": 0.0
+        },
+        "cond_B_vs_A": {
+          "estimate": 0.2708911710305698,
+          "se": 0.019192863068937454,
+          "p_unadjusted": 3.106889003084536e-45
+        },
+        "cond_C_vs_A": {
+          "estimate": 0.4007301068682677,
+          "se": 0.019192863026236358,
+          "p_unadjusted": 8.290315836993152e-97
+        },
+        "position": {
+          "estimate": -0.052141109712302784,
+          "se": 0.009596431449069256,
+          "p_unadjusted": 5.5294827248362866e-08
+        }
+      },
+      "contrasts": {
+        "B_vs_A": {
+          "diff_log_ms": 0.2708911710305698,
+          "se": 0.019192863068937454,
+          "ratio_ms": 1.3111323734349603,
+          "p_unadjusted": 3.106889003084536e-45,
+          "p_holm": 6.213778006169072e-45
+        },
+        "C_vs_A": {
+          "diff_log_ms": 0.4007301068682677,
+          "se": 0.019192863026236358,
+          "ratio_ms": 1.492914286809136,
+          "p_unadjusted": 8.290315836993152e-97,
+          "p_holm": 2.4870947510979454e-96
+        },
+        "C_vs_B": {
+          "diff_log_ms": 0.1298389358376979,
+          "se": 0.019192862948372667,
+          "ratio_ms": 1.1386449736558146,
+          "p_unadjusted": 1.3334672048593302e-11,
+          "p_holm": 1.3334672048593302e-11
+        }
+      }
+    }
+  }
+}

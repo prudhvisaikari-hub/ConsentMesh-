@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-consentmesh}
+      POSTGRES_USER: ${POSTGRES_USER:-consentmesh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-consentmesh}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-consentmesh} -d ${POSTGRES_DB:-consentmesh}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    # Local internal Docker network only — never exposed externally by default.
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      CONSENTMESH_ENV: ${CONSENTMESH_ENV:-development}
+      CONSENTMESH_DATABASE_URL: ${CONSENTMESH_DATABASE_URL:-postgresql+psycopg2://consentmesh:consentmesh@db:5432/consentmesh}
+      CONSENTMESH_JWT_SECRET: ${CONSENTMESH_JWT_SECRET:-dev-only-replace-me-with-32-plus-random-bytes-secret}
+      CONSENTMESH_KEK_B64: ${CONSENTMESH_KEK_B64:-AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=}
+      CONSENTMESH_OLLAMA_BASE_URL: http://ollama:11434
+      CONSENTMESH_OLLAMA_MODEL: ${CONSENTMESH_OLLAMA_MODEL:-[PENDING]}
+      CONSENTMESH_SUPPRESSION_K: 5
+      CONSENTMESH_LEDGER_ANCHOR_PATH: /anchors/ledger_anchor.json
+      CONSENTMESH_AUTO_SEED: ${CONSENTMESH_AUTO_SEED:-true}
+      CONSENTMESH_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+    volumes:
+      - ledger_anchors:/anchors
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  pgdata:
+  ollama_data:
+  ledger_anchors:

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+ledger_anchor.json
+.env
+node_modules/
+dist/
+.pytest_cache/
+.dev_data/
