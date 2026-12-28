@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch, ClaimItem, RecordDetail, RevisionItem, UserInfo } from '../api/client';
 
 interface ReviewPageProps {
@@ -46,27 +46,40 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ user }) => {
   const [challengingId, setChallengingId] = useState<number | null>(null);
   const [challengeReason, setChallengeReason] = useState('');
   const [showKeyHelp, setShowKeyHelp] = useState(false);
+  const loadSeqRef = useRef(0);
+  const purposeRef = useRef(purpose);
+  purposeRef.current = purpose;
 
   const canReview = user.role !== 'admin';
   const canEdit = user.role === 'analyst' || user.role === 'expert';
 
   const loadClaims = useCallback(async () => {
+    const seq = ++loadSeqRef.current;
+    const activePurpose = purposeRef.current;
     setError(null);
     if (user.role === 'admin') {
       setClaims([]);
       return;
     }
     try {
-      const data = await apiFetch<ClaimItem[]>(`/api/claims?purpose=${encodeURIComponent(purpose)}`);
-      setClaims(data);
+      const data = await apiFetch<ClaimItem[]>(`/api/claims?purpose=${encodeURIComponent(activePurpose)}`);
+      if (seq === loadSeqRef.current) {
+        setClaims(data);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load claims.');
+      if (seq === loadSeqRef.current) {
+        setError(err instanceof Error ? err.message : 'Could not load claims.');
+      }
     }
-  }, [purpose, user.role]);
+  }, [user.role]);
 
   useEffect(() => {
+    setEvidenceCache({});
+    setOpenEvidence({});
+    setNotice(null);
+    setActiveIndex(0);
     loadClaims();
-  }, [loadClaims]);
+  }, [purpose, loadClaims]);
 
   const toggleEvidence = useCallback(
     async (claim: ClaimItem) => {
@@ -119,11 +132,15 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ user }) => {
         setNotice(`Claim #${claimId} marked via '${decision}'. Accountability recorded.`);
         setEditingId(null);
         await loadClaims();
+        if (openRevisions[claimId]) {
+          const revs = await apiFetch<RevisionItem[]>(`/api/claims/${claimId}/revisions`);
+          setRevisionsMap((prev) => ({ ...prev, [claimId]: revs }));
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Decision refused.');
       }
     },
-    [loadClaims, purpose]
+    [loadClaims, openRevisions, purpose]
   );
 
   const submitChallenge = async (e: React.FormEvent) => {
@@ -132,14 +149,19 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ user }) => {
     setError(null);
     setNotice(null);
     try {
-      await apiFetch(`/api/claims/${challengingId}/challenge`, {
+      const targetId = challengingId;
+      await apiFetch(`/api/claims/${targetId}/challenge`, {
         method: 'POST',
         body: JSON.stringify({ purpose, reason: challengeReason }),
       });
-      setNotice(`Challenge raised on Claim #${challengingId}.`);
+      setNotice(`Challenge raised on Claim #${targetId}.`);
       setChallengingId(null);
       setChallengeReason('');
       await loadClaims();
+      if (openRevisions[targetId]) {
+        const revs = await apiFetch<RevisionItem[]>(`/api/claims/${targetId}/revisions`);
+        setRevisionsMap((prev) => ({ ...prev, [targetId]: revs }));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Challenge refused.');
     }
@@ -158,14 +180,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ user }) => {
   // Keyboard navigation handler (ignored when typing in inputs or when modal is open).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'Escape') {
         setChallengingId(null);
         setEditingId(null);
         setShowKeyHelp(false);
         return;
       }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (challengingId !== null || editingId !== null) return;
       if (e.key === '?') {
         e.preventDefault();

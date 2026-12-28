@@ -32,6 +32,7 @@ export const App: React.FC = () => {
   const logout = async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' });
     setUser(null);
+    setTab('review');
   };
 
   if (checking) {
@@ -39,7 +40,14 @@ export const App: React.FC = () => {
   }
 
   if (!user) {
-    return <LoginPage onLogin={setUser} />;
+    return (
+      <LoginPage
+        onLogin={(u) => {
+          setTab('review');
+          setUser(u);
+        }}
+      />
+    );
   }
 
   return (

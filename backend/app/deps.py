@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.db.models import User
+from app.db.session import SQLITE_TX_LOCK
 from app.security.auth import (
     CSRF_COOKIE_NAME,
     CSRF_HEADER_NAME,
@@ -27,6 +28,9 @@ class CurrentUser:
 
 def get_db(request: Request) -> Generator[Session, None, None]:
     factory = request.app.state.session_factory
+    is_sqlite = request.app.state.engine.dialect.name == "sqlite"
+    if is_sqlite:
+        SQLITE_TX_LOCK.acquire()
     session: Session = factory()
     try:
         yield session
@@ -36,6 +40,8 @@ def get_db(request: Request) -> Generator[Session, None, None]:
         raise
     finally:
         session.close()
+        if is_sqlite:
+            SQLITE_TX_LOCK.release()
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -44,7 +50,7 @@ def get_app_settings(request: Request) -> Settings:
 
 def get_current_user(
     request: Request,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     settings: Settings = Depends(get_app_settings),
 ) -> CurrentUser:
     auth_header = request.headers.get("Authorization", "")

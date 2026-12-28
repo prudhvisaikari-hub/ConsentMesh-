@@ -7,10 +7,16 @@ from app.services.study import CONDITION_ORDERS, load_dataset
 
 
 def test_study_datasets_have_20_unique_items_and_5_seeded_errors():
+    all_excerpts = set()
+    all_claims = set()
     for ds_id in ("d1", "d2", "d3"):
         items = load_dataset(ds_id)
         assert len(items) == 20
-        assert len({x["excerpt"] for x in items}) == 20  # no repetitive templates
+        assert len({x["excerpt"] for x in items}) == 20  # no repetitive excerpts
+        assert len({x["suggested_claim"] for x in items}) == 20  # no boilerplate templates
+        assert all(x["prompt_version"] == "coding-v1.2" for x in items)
+        all_excerpts.update(x["excerpt"] for x in items)
+        all_claims.update(x["suggested_claim"] for x in items)
         errs = [x for x in items if x["seeded_error"]]
         assert len(errs) == 5
         for item in errs:
@@ -18,6 +24,8 @@ def test_study_datasets_have_20_unique_items_and_5_seeded_errors():
         for item in items:
             if not item["seeded_error"]:
                 assert item["suggested_theme"] == item["ground_truth_theme"]
+    assert len(all_excerpts) == 60
+    assert len(all_claims) == 60
 
 
 def test_counterbalancing_and_same_base_model(test_env):

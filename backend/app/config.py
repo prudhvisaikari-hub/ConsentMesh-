@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     ledger_anchor_path: str = "./ledger_anchor.json"
     ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "[PENDING]"
+    ollama_model: str = "qwen2.5:3b"
     suppression_k: int = 5
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

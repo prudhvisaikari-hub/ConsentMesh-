@@ -65,8 +65,13 @@ export const ExportsLedgerPage: React.FC<{ user: UserInfo }> = ({ user }) => {
   const downloadExport = async (id: string) => {
     setError(null);
     try {
-      const res = await apiFetch<Record<string, unknown>>(`/api/exports/${id}/download`);
+      const res = await apiFetch<{ omitted_due_to_consent?: number } & Record<string, unknown>>(
+        `/api/exports/${id}/download`
+      );
       setDownloadPreview(JSON.stringify(res, null, 2));
+      if (res.omitted_due_to_consent && res.omitted_due_to_consent > 0) {
+        setNotice(`Downloaded batch ${id}: ${res.omitted_due_to_consent} claim(s) omitted due to consent withdrawal/expiry.`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Download denied.');
     }

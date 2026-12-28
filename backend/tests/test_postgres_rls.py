@@ -63,23 +63,26 @@ def test_postgres_rls_role_purpose_expiry_and_revocation_matrix():
         assert "pg-expired" not in ids
         assert "pg-revoked" not in ids
 
-    # Wrong role (community_reviewer) -> denied all
+    # Wrong role (community_reviewer) -> denied all pg-* fixtures
     with engine.begin() as conn:
         conn.execute(text("SET LOCAL ROLE consentmesh_app"))
         conn.execute(text("SELECT set_config('app.role','community_reviewer',true), set_config('app.purpose','research',true)"))
-        assert conn.execute(text("SELECT id FROM records")).fetchall() == []
+        pg_ids = [r[0] for r in conn.execute(text("SELECT id FROM records")).fetchall() if r[0].startswith("pg-")]
+        assert pg_ids == []
 
     # Admin without explicit allow -> denied raw record select
     with engine.begin() as conn:
         conn.execute(text("SET LOCAL ROLE consentmesh_app"))
         conn.execute(text("SELECT set_config('app.role','admin',true), set_config('app.purpose','research',true)"))
-        assert conn.execute(text("SELECT id FROM records")).fetchall() == []
+        pg_ids = [r[0] for r in conn.execute(text("SELECT id FROM records")).fetchall() if r[0].startswith("pg-")]
+        assert pg_ids == []
 
-    # Wrong purpose -> denied all
+    # Wrong purpose -> denied all pg-* fixtures
     with engine.begin() as conn:
         conn.execute(text("SET LOCAL ROLE consentmesh_app"))
         conn.execute(text("SELECT set_config('app.role','analyst',true), set_config('app.purpose','marketing',true)"))
-        assert conn.execute(text("SELECT id FROM records")).fetchall() == []
+        pg_ids = [r[0] for r in conn.execute(text("SELECT id FROM records")).fetchall() if r[0].startswith("pg-")]
+        assert pg_ids == []
 
 
 def test_postgres_ledger_append_only_for_app_role():

@@ -69,6 +69,7 @@ def create_claim(
             meta={"reason": "claim_propose_denied"},
             anchor_path=anchor_path,
         )
+        session.commit()
         raise AccessDenied(f"Cannot propose claim for inaccessible record '{record_id}'.")
 
     if source_start < 0 or source_end < source_start:
@@ -194,6 +195,7 @@ def decide_claim(
             meta={"reason": "claim_decide_consent_denied"},
             anchor_path=anchor_path,
         )
+        session.commit()
         raise AccessDenied("Consent denied for claim's source record.")
     if cl.status not in {"proposed", "challenged", "edited"}:
         raise AccessDenied(f"Claim in status '{cl.status}' is not open for decision.")

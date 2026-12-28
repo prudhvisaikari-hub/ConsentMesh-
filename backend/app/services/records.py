@@ -62,6 +62,7 @@ def ingest_record(
             meta={"reason": "non_synthetic_rejected"},
             anchor_path=anchor_path,
         )
+        session.commit()
         raise AccessDenied("Synthetic data only; non-synthetic records are rejected.")
     if not allowed_purposes:
         raise AccessDenied("At least one allowed purpose is required.")
@@ -168,6 +169,7 @@ def read_record_body(
             meta={"reason": "consent_or_policy_denied"},
             anchor_path=anchor_path,
         )
+        session.commit()
         raise AccessDenied(f"Access denied for record '{record_id}'.")
 
     assert rec is not None
@@ -193,6 +195,7 @@ def read_record_body(
             meta={"reason": "decryption_failed"},
             anchor_path=anchor_path,
         )
+        session.commit()
         raise AccessDenied("Record body cannot be decrypted.") from exc
 
     append_ledger(

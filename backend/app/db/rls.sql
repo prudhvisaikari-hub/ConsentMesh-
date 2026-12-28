@@ -42,16 +42,23 @@ CREATE POLICY records_insert_policy ON records
     );
 
 -- Records: SELECT denied by default unless NOT revoked, NOT expired, role allowed, AND purpose allowed
+-- (or admin performing explicit revoke action so SQLAlchemy/Postgres UPDATE can locate the row to crypto-shred).
 DROP POLICY IF EXISTS records_select_policy ON records;
 CREATE POLICY records_select_policy ON records
     FOR SELECT
     USING (
-        revoked = FALSE
-        AND expires_at > now()
-        AND coalesce(current_setting('app.role', true), '') <> ''
-        AND coalesce(current_setting('app.purpose', true), '') <> ''
-        AND allowed_roles::jsonb ? current_setting('app.role', true)
-        AND allowed_purposes::jsonb ? current_setting('app.purpose', true)
+        (
+            coalesce(current_setting('app.role', true), '') = 'admin'
+            AND coalesce(current_setting('app.action', true), '') = 'revoke'
+        )
+        OR (
+            revoked = FALSE
+            AND expires_at > now()
+            AND coalesce(current_setting('app.role', true), '') <> ''
+            AND coalesce(current_setting('app.purpose', true), '') <> ''
+            AND allowed_roles::jsonb ? current_setting('app.role', true)
+            AND allowed_purposes::jsonb ? current_setting('app.purpose', true)
+        )
     );
 
 -- Records: UPDATE restricted strictly to admin revocation (crypto-shredding)
@@ -70,20 +77,27 @@ CREATE POLICY records_update_revoke_policy ON records
     );
 
 -- Claims: SELECT denied unless parent record passes active consent + role + purpose check and claim not withdrawn
+-- (or admin performing explicit revoke action to withdraw dependent claims).
 DROP POLICY IF EXISTS claims_select_policy ON claims;
 CREATE POLICY claims_select_policy ON claims
     FOR SELECT
     USING (
-        status <> 'withdrawn'
-        AND EXISTS (
-            SELECT 1 FROM records r
-            WHERE r.id = claims.record_id
-              AND r.revoked = FALSE
-              AND r.expires_at > now()
-              AND coalesce(current_setting('app.role', true), '') <> ''
-              AND coalesce(current_setting('app.purpose', true), '') <> ''
-              AND r.allowed_roles::jsonb ? current_setting('app.role', true)
-              AND r.allowed_purposes::jsonb ? current_setting('app.purpose', true)
+        (
+            coalesce(current_setting('app.role', true), '') = 'admin'
+            AND coalesce(current_setting('app.action', true), '') = 'revoke'
+        )
+        OR (
+            status <> 'withdrawn'
+            AND EXISTS (
+                SELECT 1 FROM records r
+                WHERE r.id = claims.record_id
+                  AND r.revoked = FALSE
+                  AND r.expires_at > now()
+                  AND coalesce(current_setting('app.role', true), '') <> ''
+                  AND coalesce(current_setting('app.purpose', true), '') <> ''
+                  AND r.allowed_roles::jsonb ? current_setting('app.role', true)
+                  AND r.allowed_purposes::jsonb ? current_setting('app.purpose', true)
+            )
         )
     );
 
@@ -111,6 +125,19 @@ DROP POLICY IF EXISTS revisions_insert_policy ON claim_revisions;
 CREATE POLICY revisions_insert_policy ON claim_revisions
     FOR INSERT
     WITH CHECK (coalesce(current_setting('app.role', true), '') IN ('analyst', 'expert', 'community_reviewer', 'admin'));
+
+DROP POLICY IF EXISTS revisions_update_revoke_policy ON claim_revisions;
+CREATE POLICY revisions_update_revoke_policy ON claim_revisions
+    FOR UPDATE
+    USING (
+        coalesce(current_setting('app.role', true), '') = 'admin'
+        AND coalesce(current_setting('app.action', true), '') = 'revoke'
+    )
+    WITH CHECK (
+        coalesce(current_setting('app.role', true), '') = 'admin'
+        AND previous_text IS NULL
+        AND new_text IS NULL
+    );
 
 DROP POLICY IF EXISTS challenges_select_policy ON claim_challenges;
 CREATE POLICY challenges_select_policy ON claim_challenges

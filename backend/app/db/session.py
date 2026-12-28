@@ -1,22 +1,33 @@
 """Database engine, session management, SQLite triggers, and PostgreSQL RLS context binding."""
 from __future__ import annotations
 
+import threading
+
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.models import Base
 
+# Serializes SQLite request transactions so hash-chain ledger appends never fork or deadlock.
+# Use Lock (not RLock) because FastAPI/AnyIO threadpools may enter/exit a sync generator on different threads.
+SQLITE_TX_LOCK = threading.Lock()
+
 
 def build_engine(database_url: str) -> Engine:
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+    is_sqlite = database_url.startswith("sqlite")
+    is_memory = ":memory:" in database_url
+    connect_args = {"check_same_thread": False, "timeout": 30} if is_sqlite else {}
     engine = create_engine(database_url, connect_args=connect_args, future=True)
 
-    if database_url.startswith("sqlite"):
+    if is_sqlite:
         @event.listens_for(engine, "connect")
         def _set_sqlite_pragma(dbapi_connection, _connection_record):
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON;")
+            cursor.execute("PRAGMA busy_timeout=30000;")
+            if not is_memory:
+                cursor.execute("PRAGMA journal_mode=WAL;")
             cursor.close()
 
     return engine

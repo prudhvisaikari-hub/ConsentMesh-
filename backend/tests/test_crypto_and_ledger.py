@@ -157,6 +157,17 @@ def test_ledger_append_only_and_truncation_detection(test_env):
     assert ver.status_code == 200
     assert ver.json()["valid"] is True
 
+    # External anchor endpoint works for admin/expert, denied for analyst/reviewer
+    reviewer = test_env["login"]("reviewer")
+    ver2 = test_env["client"].get("/api/ledger/verify", headers=admin)
+    assert ver2.status_code == 200 and ver2.json()["valid"] is True
+    assert test_env["client"].get("/api/ledger/anchor", headers=analyst).status_code == 403
+    assert test_env["client"].get("/api/ledger/anchor", headers=reviewer).status_code == 403
+    anc = test_env["client"].get("/api/ledger/anchor", headers=admin)
+    assert anc.status_code == 200
+    assert anc.json()["seq"] == ver2.json()["head_seq"]
+    assert anc.json()["entry_hash"] == ver2.json()["head_hash"]
+
     # UPDATE and DELETE blocked by SQLite trigger
     with app.state.session_factory() as s:
         with pytest.raises(IntegrityError):

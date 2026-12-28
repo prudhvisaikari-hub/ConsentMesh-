@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY backend/pyproject.toml /app/pyproject.toml
 RUN pip install --no-cache-dir \
-    "fastapi>=0.115" \
+    "fastapi>=0.121" \
     "uvicorn[standard]>=0.30" \
     "sqlalchemy>=2.0" \
     "alembic>=1.13" \

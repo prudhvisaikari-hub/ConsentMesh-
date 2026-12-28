@@ -3,15 +3,22 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import secrets
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.db.models import LedgerAnchor, LedgerEntry
+
+# Transaction-scoped advisory lock key for PostgreSQL concurrent ledger serialization.
+PG_LEDGER_ADVISORY_LOCK_ID = 7274819201
+# Narrow lock strictly for atomic external anchor file writes (never held during DB queries).
+_ANCHOR_LOCK = threading.RLock()
 
 # Guardrail: forbid any raw text / sensitive field names from ever entering ledger metadata.
 FORBIDDEN_LEDGER_KEYS = frozenset(
@@ -73,6 +80,25 @@ def compute_entry_hash(
     return _sha256_hex(_canonical(body))
 
 
+def _write_anchor_atomic(anchor_path: str, seq: int, entry_hash: str, anchored_at: str) -> None:
+    with _ANCHOR_LOCK:
+        target = Path(anchor_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            try:
+                existing = json.loads(target.read_text(encoding="utf-8"))
+                if int(existing.get("seq", -1)) >= seq:
+                    return  # Never regress external anchor backwards under concurrency.
+            except Exception:
+                pass
+        tmp = target.with_name(f".{target.name}.{secrets.token_hex(4)}.tmp")
+        tmp.write_text(
+            _canonical({"seq": seq, "entry_hash": entry_hash, "anchored_at": anchored_at}),
+            encoding="utf-8",
+        )
+        os.replace(tmp, target)
+
+
 def append_ledger(
     session: Session,
     *,
@@ -91,6 +117,12 @@ def append_ledger(
     if bad_keys:
         raise LedgerContentViolation(
             f"Ledger holds IDs and salted hashes only; forbidden keys: {sorted(bad_keys)}"
+        )
+
+    if session.bind is not None and session.bind.dialect.name == "postgresql":
+        session.execute(
+            text("SELECT pg_advisory_xact_lock(:lid)"),
+            {"lid": PG_LEDGER_ADVISORY_LOCK_ID},
         )
 
     last = session.execute(
@@ -135,10 +167,7 @@ def append_ledger(
         session.add(anchor)
         session.flush()
         if anchor_path:
-            Path(anchor_path).write_text(
-                _canonical({"seq": row.seq, "entry_hash": row.entry_hash, "anchored_at": ts}),
-                encoding="utf-8",
-            )
+            _write_anchor_atomic(anchor_path, row.seq, row.entry_hash, ts)
     return row
 
 

@@ -152,8 +152,8 @@ def build_demo_app():
                 source_end=start + len(excerpt),
                 source_excerpt=excerpt,
                 agent="coding",
-                model_version="ollama:[PENDING]",
-                prompt_version="coding-v1.0",
+                model_version="ollama:qwen2.5:3b",
+                prompt_version="coding-v1.2",
                 disagrees_with_claim_id=disagrees,
             )
             created_ids[rid] = cl.id

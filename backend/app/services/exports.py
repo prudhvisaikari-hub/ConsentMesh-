@@ -126,6 +126,7 @@ def download_export(
             meta={"reason": "export_not_approved"},
             anchor_path=anchor_path,
         )
+        session.commit()
         raise AccessDenied("Export batch is not approved for download.")
 
     # Always re-verify every record's live consent/expiry at download time!

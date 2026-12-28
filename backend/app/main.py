@@ -145,7 +145,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def login(
         body: LoginRequest,
         response: Response,
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         user = db.execute(select(User).where(User.username == body.username)).scalar_one_or_none()
@@ -159,6 +159,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 object_id=body.username[:64],
                 anchor_path=s.ledger_anchor_path,
             )
+            db.commit()
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials.")
 
         token, csrf = create_access_token(
@@ -210,7 +211,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def create_user(
         body: CreateUserRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, str]:
         try:
@@ -246,7 +247,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/admin/users")
     def list_users(
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> list[dict[str, Any]]:
         try:
             require_permission(user.role, "user:manage")
@@ -263,7 +264,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def ingest_record_ep(
         body: IngestRecordRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -296,7 +297,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def list_records_ep(
         purpose: str | None = Query(default=None),
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> list[dict[str, Any]]:
         try:
             return record_svc.list_records_metadata(
@@ -310,7 +311,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         record_id: str,
         purpose: str = Query(...),
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -338,7 +339,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         record_id: str,
         body: RevokeRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -358,7 +359,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def list_claims_ep(
         purpose: str = Query(...),
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> list[dict[str, Any]]:
         try:
             return claim_svc.list_claims(db, actor_id=user.id, actor_role=user.role, purpose=purpose)
@@ -369,7 +370,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def propose_claim_ep(
         body: ProposeClaimRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -401,7 +402,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         claim_id: int,
         body: DecideClaimRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -426,7 +427,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         claim_id: int,
         body: ChallengeClaimRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -448,7 +449,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def claim_revisions_ep(
         claim_id: int,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> list[dict[str, Any]]:
         try:
             return claim_svc.get_claim_revisions(db, actor_role=user.role, claim_id=claim_id)
@@ -459,7 +460,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/exports")
     def list_exports_ep(
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> list[dict[str, Any]]:
         try:
             require_permission(user.role, "export:download")
@@ -484,7 +485,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def request_export_ep(
         body: ExportRequestBody,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -508,7 +509,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def approve_export_ep(
         export_id: str,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -527,7 +528,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def download_export_ep(
         export_id: str,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -545,7 +546,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/dashboard/summary")
     def dashboard_ep(
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -557,7 +558,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/ledger/verify")
     def verify_ledger_ep(
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -566,10 +567,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise _handle_denied(exc) from exc
         return verify_ledger(db, anchor_path=s.ledger_anchor_path)
 
+    @app.get("/api/ledger/anchor")
+    def ledger_anchor_ep(
+        user: CurrentUser = Depends(get_current_user),
+        db: Session = Depends(get_db, scope="function"),
+    ) -> dict[str, Any]:
+        """Return latest head hash checkpoint for independent off-host anchoring."""
+        try:
+            require_permission(user.role, "ledger:verify")
+        except AccessDenied as exc:
+            raise _handle_denied(exc) from exc
+        last = db.execute(select(LedgerEntry).order_by(LedgerEntry.seq.desc()).limit(1)).scalar_one_or_none()
+        if last is None:
+            return {"seq": 0, "entry_hash": "", "ts": ""}
+        return {"seq": last.seq, "entry_hash": last.entry_hash, "ts": last.ts}
+
     @app.get("/api/ledger/events")
     def ledger_events_ep(
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> list[dict[str, Any]]:
         try:
             require_permission(user.role, "ledger:view")
@@ -600,7 +616,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         record_id: str,
         body: AgentRunRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -639,7 +655,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def study_start_ep(
         body: StudyStartRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -662,7 +678,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         session_id: str,
         position: int,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> dict[str, Any]:
         try:
             return study_svc.get_condition_items(
@@ -678,7 +694,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         session_id: str,
         body: StudyEventRequest,
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         s: Settings = Depends(get_app_settings),
     ) -> dict[str, Any]:
         try:
@@ -704,7 +720,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/study/export.csv")
     def study_export_csv_ep(
         user: CurrentUser = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
     ) -> PlainTextResponse:
         try:
             csv_text = study_svc.export_study_csv(db, actor_role=user.role)

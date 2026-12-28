@@ -186,7 +186,7 @@ export const StudyPage: React.FC<{ user: UserInfo }> = ({ user }) => {
               id="study-pid"
               value={participantId}
               onChange={(e) => setParticipantId(e.target.value)}
-              pattern="[A-Za-z0-9_-]{2,24}"
+              pattern="[A-Za-z0-9_\-]{2,24}"
               required
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
             />

@@ -171,7 +171,7 @@ def test_state_machine_full_pipeline_with_provenance_and_field_isolation(test_en
         assert c1.source_start == 0
         assert c1.source_excerpt == "The clinic is two buses away"
         assert c1.model_version == "ollama:fake-local-v1"
-        assert c1.prompt_version == "coding-v1.1"
+        assert c1.prompt_version == "coding-v1.2"
         assert c1.accountable_human is None  # awaiting human review
         assert c2.disagrees_with_claim_id == c1.id
 

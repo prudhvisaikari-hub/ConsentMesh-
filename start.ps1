@@ -9,7 +9,7 @@ if (Test-Path "C:\Users\prudh\AppData\Local\Programs\Python\Python314\python.exe
 }
 
 if (-not $env:CONSENTMESH_OLLAMA_MODEL) {
-    $env:CONSENTMESH_OLLAMA_MODEL = "qwen2.5:1.5b"
+    $env:CONSENTMESH_OLLAMA_MODEL = "qwen2.5:3b"
 }
 if (-not $env:CONSENTMESH_OLLAMA_BASE_URL) {
     $env:CONSENTMESH_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
